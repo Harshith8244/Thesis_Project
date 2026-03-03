@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartCityOS — AI-Powered Smart City Platform</title>
+
+<!-- React 18 + Babel: confirmed working CDN URLs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<!-- Google Fonts with system fallback -->
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── RESET & VARIABLES ───────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg0:#050a14; --bg1:#0a1628; --bg2:#0d1f3c; --bg3:#112347;
+  --c1:#00f5ff; --c2:#0080ff; --c3:#00ff88; --c4:#ffcc00;
+  --c5:#ff4455; --c6:#ff8800; --c7:#a855f7;
+  --t1:#e8f4ff; --t2:#7a9bbf; --t3:#3a5a7f;
+  --bd:#1a3050;
+  --font:'Exo 2',Segoe UI,sans-serif;
+  --mono:'Share Tech Mono','Courier New',monospace;
+  --head:'Rajdhani','Exo 2',sans-serif;
+}
+body{background:var(--bg0);font-family:var(--font);color:var(--t1);min-height:100vh;overflow-x:hidden;}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%,rgba(0,128,255,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,245,255,.05) 0%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(0,80,160,.04) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(0,80,160,.04) 40px);
+}
+#root{position:relative;z-index:1;display:flex;min-height:100vh;}
+
+/* ── SCROLLBAR ───────────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg0);}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────── */
+.sidebar{
+  width:230px;min-height:100vh;position:fixed;top:0;left:0;z-index:100;
+  background:linear-gradient(180deg,#080f1e 0%,#060c18 100%);
+  border-right:1px solid var(--bd);
+  display:flex;flex-direction:column;
+  box-shadow:4px 0 30px rgba(0,0,0,.5);
+}
+.sb-logo{padding:22px 18px 18px;border-bottom:1px solid var(--bd);}
+.sb-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;margin-bottom:9px;
+  box-shadow:0 0 18px rgba(0,245,255,.35);
+}
+.sb-title{font-family:var(--head);font-size:19px;font-weight:700;letter-spacing:2px;color:var(--c1);text-shadow:0 0 10px rgba(0,245,255,.4);}
+.sb-sub{font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.sb-online{
+  padding:10px 18px;background:rgba(0,255,136,.05);
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:7px;
+  font-size:11px;color:var(--c3);font-family:var(--mono);
+}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.dot-g{background:var(--c3);box-shadow:0 0 8px var(--c3);animation:blink 2s infinite;}
+.dot-r{background:var(--c5);box-shadow:0 0 8px var(--c5);animation:blink 1.2s infinite;}
+.dot-y{background:var(--c4);box-shadow:0 0 8px var(--c4);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+.nav-sec{padding:14px 14px 6px;font-size:10px;color:var(--t3);letter-spacing:2px;text-transform:uppercase;font-weight:600;}
+.nav-item{
+  margin:2px 7px;padding:9px 11px;border-radius:8px;
+  display:flex;align-items:center;gap:9px;
+  cursor:pointer;transition:all .18s;
+  font-size:13px;font-weight:500;color:var(--t2);
+  border-left:2px solid transparent;
+  user-select:none;
+}
+.nav-item:hover{background:rgba(0,245,255,.06);color:var(--t1);}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(0,245,255,.12),rgba(0,128,255,.04));
+  color:var(--c1);border-left-color:var(--c1);
+}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.nav-badge{
+  margin-left:auto;background:var(--c5);color:#fff;
+  font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;
+  font-family:var(--mono);box-shadow:0 0 7px rgba(255,68,85,.5);
+  animation:blink 1.8s infinite;
+}
+.sb-foot{margin-top:auto;padding:14px;border-top:1px solid var(--bd);}
+.user-row{
+  display:flex;align-items:center;gap:9px;padding:9px;
+  border-radius:8px;background:rgba(255,255,255,.03);cursor:pointer;
+}
+.avatar{
+  width:30px;height:30px;border-radius:7px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--c2),var(--c7));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+.u-name{font-size:12px;font-weight:600;}
+.u-role{font-size:10px;color:var(--t3);}
+
+/* ── MAIN ────────────────────────────────────────────────────── */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{
+  height:58px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(8,15,30,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:50;
+}
+.pg-title{font-family:var(--head);font-size:21px;font-weight:700;letter-spacing:1px;}
+.pg-crumb{font-size:10px;color:var(--t3);font-family:var(--mono);margin-top:1px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.clock{
+  font-family:var(--mono);font-size:12px;color:var(--c1);
+  padding:5px 11px;border:1px solid var(--bd);border-radius:6px;
+  background:rgba(0,245,255,.04);
+}
+.tb-btn{
+  width:34px;height:34px;border-radius:7px;
+  border:1px solid var(--bd);background:rgba(255,255,255,.03);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;transition:all .18s;position:relative;
+}
+.tb-btn:hover{border-color:var(--c1);background:rgba(0,245,255,.06);}
+.notif-dot{
+  position:absolute;top:5px;right:5px;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--c5);box-shadow:0 0 5px var(--c5);animation:blink 1.5s infinite;
+}
+.content{flex:1;padding:22px;overflow:auto;}
+
+/* ── CARDS ───────────────────────────────────────────────────── */
+.card{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:12px;
+  overflow:hidden;transition:border-color .2s,box-shadow .2s;
+  animation:fadeUp .35s ease both;
+}
+.card:hover{border-color:rgba(0,245,255,.18);box-shadow:0 4px 28px rgba(0,0,0,.35);}
+.ch{
+  padding:14px 18px;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ct{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--t2);}
+.cb{padding:18px;}
+
+/* ── METRIC CARDS ────────────────────────────────────────────── */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.mc{
+  background:var(--bg2);border:1px solid var(--bd);border-radius:12px;
+  padding:18px;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s;cursor:default;
+  animation:fadeUp .35s ease both;
+}
+.mc::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--ac,var(--c1));box-shadow:0 0 8px var(--ac,var(--c1));
+}
+.mc:hover{transform:translateY(-3px);border-color:rgba(0,245,255,.22);}
+.ml{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.mv{font-family:var(--head);font-size:34px;font-weight:700;line-height:1;}
+.mu{font-size:13px;color:var(--t2);font-weight:400;margin-left:3px;}
+.mch{font-size:11px;margin-top:7px;display:flex;align-items:center;gap:3px;}
+.up{color:var(--c3);} .dn{color:var(--c5);}
+.mico{position:absolute;right:14px;top:14px;font-size:28px;opacity:.13;}
+
+/* ── GRIDS ───────────────────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;}
+.g73{display:grid;grid-template-columns:7fr 3fr;gap:18px;margin-bottom:18px;}
+.g64{display:grid;grid-template-columns:6fr 4fr;gap:18px;margin-bottom:18px;}
+
+/* ── TABLE ───────────────────────────────────────────────────── */
+.zt{width:100%;border-collapse:collapse;font-size:12px;}
+.zt th{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);padding:8px 12px;text-align:left;border-bottom:1px solid var(--bd);font-weight:600;}
+.zt td{padding:11px 12px;border-bottom:1px solid rgba(26,48,80,.4);}
+.zt tr:last-child td{border-bottom:none;}
+.zt tr:hover td{background:rgba(0,245,255,.02);}
+.zn{font-weight:600;color:var(--t1);}
+
+/* ── BADGES ──────────────────────────────────────────────────── */
+.badge{padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono);}
+.ok{background:rgba(0,255,136,.1);color:var(--c3);border:1px solid rgba(0,255,136,.2);}
+.warn{background:rgba(255,204,0,.09);color:var(--c4);border:1px solid rgba(255,204,0,.2);}
+.crit{background:rgba(255,68,85,.09);color:var(--c5);border:1px solid rgba(255,68,85,.2);}
+.info-b{background:rgba(0,128,255,.09);color:var(--c2);border:1px solid rgba(0,128,255,.2);}
+
+/* ── PROGRESS BAR ────────────────────────────────────────────── */
+.pb{height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin-top:4px;}
+.pbf{height:100%;border-radius:3px;transition:width 1s ease;position:relative;overflow:hidden;}
+.pbf::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.18) 100%);animation:shimmer 2.5s infinite;}
+
+/* ── ALERTS ──────────────────────────────────────────────────── */
+.al{padding:11px 14px;border-radius:8px;margin-bottom:7px;display:flex;align-items:flex-start;gap:11px;border:1px solid transparent;transition:transform .15s;animation:slideIn .3s ease both;}
+.al:hover{transform:translateX(4px);}
+.al.critical{background:rgba(255,68,85,.07);border-color:rgba(255,68,85,.18);}
+.al.warning{background:rgba(255,204,0,.05);border-color:rgba(255,204,0,.14);}
+.al.info{background:rgba(0,128,255,.05);border-color:rgba(0,128,255,.14);}
+.al-msg{font-size:12px;font-weight:600;}
+.al-sub{font-size:10px;color:var(--t3);margin-top:2px;font-family:var(--mono);}
+
+/* ── AI CARD ─────────────────────────────────────────────────── */
+.aic{
+  background:linear-gradient(135deg,rgba(0,245,255,.04),rgba(168,85,247,.04));
+  border:1px solid rgba(168,85,247,.18);border-radius:10px;padding:14px;margin-bottom:10px;
+  position:relative;overflow:hidden;
+}
+.aic::before{content:'🤖 AI';position:absolute;top:9px;right:11px;font-size:10px;color:var(--c7);font-family:var(--mono);letter-spacing:1px;}
+.aic-t{font-size:12px;font-weight:600;color:var(--c7);margin-bottom:5px;}
+.aic-tx{font-size:11px;color:var(--t2);line-height:1.6;}
+
+/* ── SENSOR CARDS ────────────────────────────────────────────── */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.sc{background:var(--bg2);border:1px solid var(--bd);border-radius:11px;padding:15px;transition:transform .2s,border-color .2s;cursor:pointer;animation:fadeUp .35s ease both;}
+.sc:hover{transform:translateY(-2px);border-color:var(--c1);}
+
+/* ── MODEL CARD ──────────────────────────────────────────────── */
+.modc{background:var(--bg2);border:1px solid var(--bd);border-radius:11px;padding:18px;margin-bottom:14px;animation:fadeUp .35s ease both;}
+.modm{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+.modmv{font-family:var(--head);font-size:22px;font-weight:700;color:var(--c1);}
+.modml{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+
+/* ── BTN ─────────────────────────────────────────────────────── */
+.btn{padding:7px 15px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.4px;transition:all .18s;font-family:var(--font);border:none;}
+.btn-p{background:linear-gradient(135deg,var(--c2),var(--c1));color:#000;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,245,255,.28);}
+.btn-g{background:transparent;border:1px solid var(--bd)!important;color:var(--t2);border:none;}
+.btn-g:hover{border-color:var(--c1)!important;color:var(--c1);}
+
+/* ── CITY MAP ────────────────────────────────────────────────── */
+.cmap{
+  position:relative;border-radius:8px;overflow:hidden;height:310px;
+  background:var(--bg1);
+  background-image:
+    linear-gradient(rgba(0,80,160,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,80,160,.12) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.road-h{position:absolute;height:3px;left:0;right:0;background:linear-gradient(90deg,transparent,rgba(0,245,255,.18),transparent);}
+.road-v{position:absolute;width:3px;top:0;bottom:0;background:linear-gradient(transparent,rgba(0,245,255,.18),transparent);}
+.spt{position:absolute;transform:translate(-50%,-50%);cursor:pointer;}
+.sptd{width:11px;height:11px;border-radius:50%;position:relative;z-index:2;}
+.sptd::before{content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid currentColor;opacity:.5;animation:ping 2s infinite;}
+.spl{
+  position:absolute;left:15px;top:-7px;white-space:nowrap;
+  font-size:10px;font-family:var(--mono);
+  background:var(--bg2);border:1px solid var(--bd);
+  padding:2px 7px;border-radius:4px;pointer-events:none;
+  opacity:0;transition:opacity .18s;
+}
+.spt:hover .spl{opacity:1;}
+
+/* ── SVG CHARTS ──────────────────────────────────────────────── */
+.chart-wrap{width:100%;overflow:hidden;}
+svg text{font-family:var(--mono);}
+
+/* ── REPORT ROW ──────────────────────────────────────────────── */
+.rr{display:flex;align-items:center;padding:13px 15px;border-bottom:1px solid var(--bd);gap:11px;transition:background .15s;}
+.rr:hover{background:rgba(0,245,255,.02);}
+.rr:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+/* ════════════════════════════════════════════
+   PURE-SVG CHART COMPONENTS
+   No external chart library — guaranteed to work
+════════════════════════════════════════════ */
+
+// Shared tooltip state helper
+function useTooltip() {
+  const [tip, setTip] = useState(null);
+  return [tip, setTip];
+}
+
+// ── Area / Line Chart ───────────────────────
+function SvgAreaChart({ data, keys, colors, height=200, yLabel='' }) {
+  const W=680, H=height, PL=46, PR=16, PT=12, PB=36;
+  const cW=W-PL-PR, cH=H-PT-PB;
+  const allVals = data.flatMap(d => keys.map(k=>d[k]||0));
+  const minV=0, maxV=Math.max(...allVals)*1.15||100;
+  const xStep = cW/(data.length-1||1);
+  const sy = v => PT + cH - ((v-minV)/(maxV-minV))*cH;
+  const sx = i => PL + i*xStep;
+  const [tip,setTip] = useTooltip();
+
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}>
+        <defs>
+          {keys.map((k,ki)=>(
+            <linearGradient key={k} id={`ag${ki}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={colors[ki]} stopOpacity="0.35"/>
+              <stop offset="95%" stopColor={colors[ki]} stopOpacity="0"/>
+            </linearGradient>
+          ))}
+        </defs>
+        {/* Grid lines */}
+        {[0,.25,.5,.75,1].map((t,i)=>{
+          const y=PT+cH*t;
+          const val=Math.round(maxV*(1-t));
+          return <g key={i}>
+            <line x1={PL} y1={y} x2={W-PR} y2={y} stroke="rgba(26,48,80,.55)" strokeDasharray="3 3"/>
+            <text x={PL-5} y={y+4} textAnchor="end" fontSize="9" fill="#3a5a7f">{val}</text>
+          </g>;
+        })}
+        {/* X axis labels */}
+        {data.map((d,i)=>{
+          if(data.length>12 && i%3!==0) return null;
+          return <text key={i} x={sx(i)} y={H-4} textAnchor="middle" fontSize="9" fill="#3a5a7f">{d.label||d.time||d.day||d.month||i}</text>;
+        })}
+        {/* Area fills */}
+        {keys.map((k,ki)=>{
+          const pts = data.map((d,i)=>`${sx(i)},${sy(d[k]||0)}`).join(' ');
+          const area = `M${sx(0)},${PT+cH} ` + data.map((d,i)=>`L${sx(i)},${sy(d[k]||0)}`).join(' ') + ` L${sx(data.length-1)},${PT+cH} Z`;
+          return <path key={k} d={area} fill={`url(#ag${ki})`}/>;
+        })}
+        {/* Lines */}
+        {keys.map((k,ki)=>{
+          const d = data.map((p,i)=>`${i===0?'M':'L'}${sx(i)},${sy(p[k]||0)}`).join(' ');
+          return <path key={k} d={d} fill="none" stroke={colors[ki]} strokeWidth="2" strokeLinejoin="round"/>;
+        })}
+        {/* Hover rects + dots */}
+        {data.map((d,i)=>(
+          <g key={i}>
+            <rect x={sx(i)-xStep/2} y={PT} width={xStep} height={cH} fill="transparent"
+              onMouseEnter={()=>setTip({i,d,x:sx(i),y:PT+cH/3})}
+              onMouseLeave={()=>setTip(null)}
+            />
+            {tip?.i===i && keys.map((k,ki)=>(
+              <circle key={k} cx={sx(i)} cy={sy(d[k]||0)} r="4" fill={colors[ki]} stroke="#050a14" strokeWidth="2"/>
+            ))}
+          </g>
+        ))}
+        {/* Tooltip */}
+        {tip && (
+          <g>
+            <line x1={tip.x} y1={PT} x2={tip.x} y2={PT+cH} stroke="rgba(0,245,255,.25)" strokeDasharray="3 2"/>
+            <rect x={Math.min(tip.x+8,W-140)} y={tip.y-10} width={130} height={keys.length*18+18} rx="5"
+              fill="#0d1f3c" stroke="#1a3050"/>
+            <text x={Math.min(tip.x+16,W-132)} y={tip.y+7} fontSize="9" fill="#7a9bbf">{tip.d.label||tip.d.time||tip.d.day||tip.d.month}</text>
+            {keys.map((k,ki)=>(
+              <text key={k} x={Math.min(tip.x+16,W-132)} y={tip.y+7+(ki+1)*16} fontSize="10" fill={colors[ki]}>
+                {k}: {tip.d[k]}
+              </text>
+            ))}
+          </g>
+        )}
+        {/* Y label */}
+        {yLabel && <text x="10" y={PT+cH/2} fontSize="9" fill="#3a5a7f" transform={`rotate(-90,10,${PT+cH/2})`} textAnchor="middle">{yLabel}</text>}
+      </svg>
+    </div>
+  );
+}
+
+// ── Bar Chart ───────────────────────────────
+function SvgBarChart({ data, keys, colors, height=200, stacked=false }) {
+  const W=680, H=height, PL=46, PR=16, PT=12, PB=36;
+  const cW=W-PL-PR, cH=H-PT-PB;
+  const allVals = stacked
+    ? data.map(d=>keys.reduce((s,k)=>s+(d[k]||0),0))
+    : data.flatMap(d=>keys.map(k=>d[k]||0));
+  const maxV = Math.max(...allVals)*1.12||100;
+  const sy = v => PT+cH-((v/maxV)*cH);
+  const bw = stacked ? (cW/data.length)*0.6 : (cW/data.length)*0.6/keys.length;
+  const [tip,setTip] = useTooltip();
+
+  return (
+    <div className="chart-wrap">
+      <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}>
+        {[0,.25,.5,.75,1].map((t,i)=>{
+          const y=PT+cH*t, val=Math.round(maxV*(1-t));
+          return <g key={i}>
+            <line x1={PL} y1={y} x2={W-PR} y2={y} stroke="rgba(26,48,80,.55)" strokeDasharray="3 3"/>
+            <text x={PL-5} y={y+4} textAnchor="end" fontSize="9" fill="#3a5a7f">{val}</text>
+          </g>;
+        })}
+        {data.map((d,i)=>{
+          const xc = PL + (i+0.5)*(cW/data.length);
+          const lbl = d.label||d.day||d.month||d.time||i;
+          return (
+            <g key={i}>
+              {stacked ? (()=>{
+                let acc=0;
+                return keys.map((k,ki)=>{
+                  const val=d[k]||0;
+                  const barH=(val/maxV)*cH;
+                  const y=PT+cH-((acc+val)/maxV)*cH;
+                  acc+=val;
+                  const bx=xc-((cW/data.length)*0.3);
+                  const bw2=(cW/data.length)*0.6;
+                  return <rect key={k} x={bx} y={y} width={bw2} height={barH}
+                    fill={colors[ki]} rx={ki===keys.length-1?3:0}
+                    opacity={tip && tip.i===i ? 0.9 : 1}
+                    onMouseEnter={()=>setTip({i,d,x:xc})}
+                    onMouseLeave={()=>setTip(null)}/>;
+                });
+              })() : keys.map((k,ki)=>{
+                const val=d[k]||0;
+                const barH=Math.max((val/maxV)*cH,2);
+                const bx=xc-(keys.length*bw/2)+ki*bw;
+                return <rect key={k} x={bx} y={sy(val)} width={bw-1} height={barH}
+                  fill={colors[ki]} rx={3}
+                  onMouseEnter={()=>setTip({i,d,x:xc})}
+                  onMouseLeave={()=>setTip(null)}/>;
+              })}
+              <text x={xc} y={H-5} textAnchor="middle" fontSize="9" fill="#3a5a7f">{lbl}</text>
+            </g>
+          );
+        })}
+        {tip && (
+          <g>
+            <rect x={Math.min(tip.x+8,W-140)} y={PT+4} width={128} height={keys.length*16+18} rx="5" fill="#0d1f3c" stroke="#1a3050"/>
+            <text x={Math.min(tip.x+15,W-133)} y={PT+17} fontSize="9" fill="#7a9bbf">{tip.d.label||tip.d.day||tip.d.month}</text>
+            {keys.map((k,ki)=>(
+              <text key={k} x={Math.min(tip.x+15,W-133)} y={PT+17+(ki+1)*15} fontSize="10" fill={colors[ki]}>{k}: {tip.d[k]}</text>
+            ))}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+// ── Donut / Pie Chart ───────────────────────
+function SvgDonut({ data, height=220 }) {
+  const W=380, H=height, cx=W/2, cy=H/2, ro=80, ri=46;
+  const total = data.reduce((s,d)=>s+d.value,0);
+  const [hover,setHover] = useState(null);
+  let angle=-Math.PI/2;
+  const slices = data.map((d,i)=>{
+    const a=(d.value/total)*2*Math.PI;
+    const x1=cx+Math.cos(angle)*ro, y1=cy+Math.sin(angle)*ro;
+    const x2=cx+Math.cos(angle+a)*ro, y2=cy+Math.sin(angle+a)*ro;
+    const ix1=cx+Math.cos(angle)*ri, iy1=cy+Math.sin(angle)*ri;
+    const ix2=cx+Math.cos(angle+a)*ri, iy2=cy+Math.sin(angle+a)*ri;
+    const large=a>Math.PI?1:0;
+    const path=`M${ix1},${iy1} L${x1},${y1} A${ro},${ro} 0 ${large},1 ${x2},${y2} L${ix2},${iy2} A${ri},${ri} 0 ${large},0 ${ix1},${iy1} Z`;
+    const mid=angle+a/2;
+    const lx=cx+Math.cos(mid)*(ro+14), ly=cy+Math.sin(mid)*(ro+14);
+    angle+=a;
+    return {...d, path, lx, ly, pct:Math.round((d.value/total)*100)};
+  });
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}>
+      {slices.map((s,i)=>(
+        <path key={i} d={s.path} fill={s.color}
+          opacity={hover===null||hover===i?1:0.5}
+          style={{cursor:'pointer',transition:'opacity .15s'}}
+          onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)}/>
+      ))}
+      {hover!==null && (
+        <text x={cx} y={cy-6} textAnchor="middle" fontSize="20" fontFamily="Rajdhani,sans-serif" fontWeight="700" fill={slices[hover].color}>{slices[hover].pct}%</text>
+      )}
+      <text x={cx} y={cy+(hover!==null?14:6)} textAnchor="middle" fontSize="10" fill="#7a9bbf">{hover!==null?slices[hover].name:'Incidents'}</text>
+    </svg>
+  );
+}
+
+// ── Radar Chart ─────────────────────────────
+function SvgRadar({ data, height=220 }) {
+  const W=340, H=height, cx=W/2, cy=H/2, r=80;
+  const n=data.length;
+  const angle=i => (i/n)*2*Math.PI - Math.PI/2;
+  const pt=(i,v)=>({ x:cx+Math.cos(angle(i))*r*(v/100), y:cy+Math.sin(angle(i))*r*(v/100) });
+  const gridPts=i => Array.from({length:n},(_,j)=>`${cx+Math.cos(angle(j))*r*(i/4)},${cy+Math.sin(angle(j))*r*(i/4)}`).join(' ');
+  const pA=data.map((d,i)=>pt(i,d.A));
+  const pB=data.map((d,i)=>pt(i,d.B));
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:H}}>
+      {[1,2,3,4].map(i=><polygon key={i} points={gridPts(i)} fill="none" stroke="rgba(26,48,80,.7)" strokeWidth="1"/>)}
+      {data.map((_,i)=><line key={i} x1={cx} y1={cy} x2={cx+Math.cos(angle(i))*r} y2={cy+Math.sin(angle(i))*r} stroke="rgba(26,48,80,.7)" strokeWidth="1"/>)}
+      <polygon points={pA.map(p=>`${p.x},${p.y}`).join(' ')} fill="rgba(0,245,255,.15)" stroke="#00f5ff" strokeWidth="2"/>
+      <polygon points={pB.map(p=>`${p.x},${p.y}`).join(' ')} fill="rgba(0,255,136,.1)" stroke="#00ff88" strokeWidth="2"/>
+      {data.map((d,i)=>{
+        const ax=cx+Math.cos(angle(i))*(r+18), ay=cy+Math.sin(angle(i))*(r+18);
+        return <text key={i} x={ax} y={ay} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="#7a9bbf">{d.subject}</text>;
+      })}
+    </svg>
+  );
+}
+
+/* ════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════ */
+const rand=(b,v)=>Math.round((b+(Math.random()-.5)*v)*10)/10;
+
+const trafficData = Array.from({length:24},(_,i)=>({
+  time:`${String(i).padStart(2,'0')}:00`,
+  North:Math.round(200+150*Math.sin(i/24*Math.PI*2-1)+Math.random()*40),
+  South:Math.round(180+120*Math.sin(i/24*Math.PI*2-.5)+Math.random()*40),
+}));
+
+const aqiData = Array.from({length:24},(_,i)=>({
+  time:`${String(i).padStart(2,'0')}:00`,
+  AQI:Math.round(45+30*Math.sin(i/8)+Math.random()*15),
+}));
+
+const energyData = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day=>({
+  day,
+  Residential:Math.round(400+80*Math.random()),
+  Commercial:Math.round(600+120*Math.random()),
+  Industrial:Math.round(900+200*Math.random()),
+}));
+
+const predData = Array.from({length:24},(_,i)=>({
+  time:`${String(i).padStart(2,'0')}:00`,
+  Actual:Math.round(50+30*Math.sin(i/4)+Math.random()*8),
+  Predicted:Math.round(52+28*Math.sin(i/4)+Math.random()*4),
+}));
+
+const monthlyAQI = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(month=>({
+  month,
+  AQI:Math.round(40+30*Math.random()),
+  Forecast:Math.round(38+28*Math.random()),
+}));
+
+const zones=[
+  {name:'Zone A – Downtown',  traffic:'High',  aqi:78, energy:92,water:61,status:'warn'},
+  {name:'Zone B – Northside', traffic:'Medium',aqi:42, energy:68,water:55,status:'ok'},
+  {name:'Zone C – Industrial',traffic:'Low',   aqi:135,energy:87,water:43,status:'crit'},
+  {name:'Zone D – Eastgate',  traffic:'Medium',aqi:55, energy:74,water:67,status:'ok'},
+  {name:'Zone E – Westpark',  traffic:'High',  aqi:61, energy:83,water:58,status:'warn'},
+  {name:'Zone F – Suburbs',   traffic:'Low',   aqi:35, energy:52,water:71,status:'ok'},
+];
+
+const sensors=[
+  {id:'SNS-001',type:'Traffic',    zone:'Zone A',val:342, unit:'veh/h',status:'ok',      loc:'Main St & 5th Ave'},
+  {id:'SNS-002',type:'Air Quality',zone:'Zone C',val:135, unit:'AQI',  status:'critical',loc:'Industrial Blvd'},
+  {id:'SNS-003',type:'Energy',     zone:'Zone B',val:68.4,unit:'kWh',  status:'ok',      loc:'Power Grid B2'},
+  {id:'SNS-004',type:'Water',      zone:'Zone D',val:5.2, unit:'L/s',  status:'warning', loc:'Water Main D9'},
+  {id:'SNS-005',type:'Traffic',    zone:'Zone E',val:218, unit:'veh/h',status:'warning', loc:'Ring Road E'},
+  {id:'SNS-006',type:'Air Quality',zone:'Zone F',val:35,  unit:'AQI',  status:'ok',      loc:'Central Park'},
+  {id:'SNS-007',type:'Energy',     zone:'Zone A',val:91.2,unit:'kWh',  status:'warning', loc:'Commerce Tower'},
+  {id:'SNS-008',type:'Water',      zone:'Zone B',val:4.8, unit:'L/s',  status:'ok',      loc:'Reservoir B'},
+  {id:'SNS-009',type:'Traffic',    zone:'Zone C',val:87,  unit:'veh/h',status:'ok',      loc:'Factory Gate'},
+];
+
+const alerts=[
+  {type:'critical',msg:'Air Quality Critical — Zone C',          sub:'AQI 135 > threshold 100 | SNS-002 | 09:42:11',       time:'9m ago'},
+  {type:'warning', msg:'Energy Overconsumption — Zone A',        sub:'91.2 kWh (+34% above baseline) | SNS-007 | 09:38',   time:'13m ago'},
+  {type:'warning', msg:'Traffic Surge Predicted — Zone E',       sub:'ML model forecasts +40% volume in 2 hrs',            time:'20m ago'},
+  {type:'critical',msg:'Water Pressure Anomaly — Zone D',        sub:'Pressure drop 5.2→3.1 L/s | SNS-004',               time:'27m ago'},
+  {type:'info',    msg:'AI Model Retrained Successfully',         sub:'Anomaly Detector v2.3 — Accuracy: 94.7%',           time:'1h ago'},
+  {type:'info',    msg:'Zone B — All Systems Normal',             sub:'24-hour health check passed | 6/6 sensors OK',      time:'2h ago'},
+  {type:'warning', msg:'Noise Pollution Alert — Zone A',         sub:'87 dB recorded near Main St | Threshold: 80 dB',    time:'3h ago'},
+  {type:'info',    msg:'Scheduled Maintenance Completed — Zone F',sub:'Water sensors SNS-008 recalibrated successfully',   time:'5h ago'},
+];
+
+const mlModels=[
+  {icon:'🔍',name:'Anomaly Detector',    desc:'Isolation Forest — detects sensor outliers in real-time',          acc:'94.7',pre:'92.1',rec:'96.3',f1:'94.2',status:'active'},
+  {icon:'📈',name:'Traffic Forecaster',  desc:'LSTM Neural Network — 4-hour traffic volume prediction',           acc:'91.2',pre:'89.5',rec:'93.1',f1:'91.3',status:'active'},
+  {icon:'🌫️',name:'AQI Predictor',       desc:'Random Forest — 24-hour air quality index forecasting',            acc:'88.6',pre:'87.3',rec:'89.9',f1:'88.6',status:'active'},
+  {icon:'⚡',name:'Energy Optimizer',    desc:'Gradient Boosting — demand prediction & load balancing',           acc:'90.3',pre:'91.0',rec:'89.7',f1:'90.3',status:'training'},
+];
+
+const radarData=[
+  {subject:'Traffic',A:80,B:65},{subject:'AQI',A:60,B:75},
+  {subject:'Energy',A:90,B:70},{subject:'Water',A:55,B:80},
+  {subject:'Safety',A:75,B:85},{subject:'Noise',A:65,B:60},
+];
+
+const zoneIncidents = zones.map(z=>({name:z.name.split('–')[0].trim(),value:Math.round(Math.random()*15+3),color:['#00f5ff','#0080ff','#ff4455','#ffcc00','#00ff88','#a855f7'][zones.indexOf(z)]}));
+
+/* ════════════════════════════════════════════
+   PROGRESS BAR
+════════════════════════════════════════════ */
+const PBar=({v,max=100,color='var(--c1)'})=>(
+  <div className="pb">
+    <div className="pbf" style={{width:`${(v/max)*100}%`,background:color,boxShadow:`0 0 5px ${color}`}}/>
+  </div>
+);
+
+/* ════════════════════════════════════════════
+   CITY MAP
+════════════════════════════════════════════ */
+const CityMap=()=>{
+  const pts=[
+    {id:'SNS-001',x:30,y:40,c:'#ffcc00',lbl:'Traffic · Zone A'},
+    {id:'SNS-002',x:75,y:65,c:'#ff4455',lbl:'AQI CRIT · Zone C'},
+    {id:'SNS-003',x:20,y:65,c:'#00ff88',lbl:'Energy · Zone B'},
+    {id:'SNS-004',x:55,y:25,c:'#ffcc00',lbl:'Water · Zone D'},
+    {id:'SNS-005',x:80,y:30,c:'#ffcc00',lbl:'Traffic · Zone E'},
+    {id:'SNS-006',x:45,y:80,c:'#00ff88',lbl:'AQI OK · Zone F'},
+    {id:'SNS-007',x:35,y:55,c:'#ffcc00',lbl:'Energy · Zone A'},
+    {id:'SNS-008',x:18,y:80,c:'#00ff88',lbl:'Water · Zone B'},
+  ];
+  const zoneLabels=[{l:'A',x:27,y:37},{l:'B',x:17,y:62},{l:'C',x:72,y:62},{l:'D',x:52,y:22},{l:'E',x:77,y:27},{l:'F',x:42,y:76}];
+  return (
+    <div className="cmap">
+      {[20,40,60,80].map(y=><div key={y} className="road-h" style={{top:`${y}%`}}/>)}
+      {[25,50,75].map(x=><div key={x} className="road-v" style={{left:`${x}%`}}/>)}
+      {zoneLabels.map(z=>(
+        <div key={z.l} style={{position:'absolute',left:`${z.x}%`,top:`${z.y}%`,fontSize:10,color:'rgba(0,245,255,.28)',fontFamily:'Share Tech Mono,monospace',pointerEvents:'none'}}>ZONE {z.l}</div>
+      ))}
+      {pts.map(s=>(
+        <div key={s.id} className="spt" style={{left:`${s.x}%`,top:`${s.y}%`}}>
+          <div className="sptd" style={{background:s.c,boxShadow:`0 0 9px ${s.c}`,color:s.c}}/>
+          <div className="spl">{s.id} · {s.lbl}</div>
+        </div>
+      ))}
+      <div style={{position:'absolute',bottom:8,right:10,fontSize:9,color:'rgba(0,245,255,.4)',fontFamily:'Share Tech Mono,monospace'}}>
+        🟢 Normal &nbsp; 🟡 Warning &nbsp; 🔴 Critical
+      </div>
+    </div>
+  );
+};
+
+/* ════════════════════════════════════════════
+   PAGES
+════════════════════════════════════════════ */
+
+// ── Overview ────────────────────────────────
+const Overview=()=>(
+  <div>
+    <div className="mg">
+      {[
+        {l:'Active Sensors', v:'47', u:'',    ch:'+2 online today',   up:true, ico:'📡', ac:'var(--c1)'},
+        {l:'Active Alerts',  v:'4',  u:'',    ch:'2 critical now',    up:false,ico:'🚨', ac:'var(--c5)'},
+        {l:'Avg City AQI',   v:'68', u:'AQI', ch:'+12 from yesterday',up:false,ico:'🌫️', ac:'var(--c4)'},
+        {l:'Energy Usage',   v:'2.4',u:'GWh', ch:'−5.2% vs baseline', up:true, ico:'⚡', ac:'var(--c3)'},
+      ].map((m,i)=>(
+        <div key={i} className="mc" style={{'--ac':m.ac,animationDelay:`${i*.08}s`}}>
+          <div className="ml">{m.l}</div>
+          <div className="mv" style={{color:m.ac}}>{m.v}<span className="mu">{m.u}</span></div>
+          <div className={`mch ${m.up?'up':'dn'}`}>{m.up?'↑':'↓'} {m.ch}</div>
+          <div className="mico">{m.ico}</div>
+        </div>
+      ))}
+    </div>
+
+    <div className="g73">
+      <div className="card" style={{animationDelay:'.15s'}}>
+        <div className="ch">
+          <span className="ct">Live City Sensor Map</span>
+          <span style={{fontSize:11,color:'var(--c3)',fontFamily:'Share Tech Mono,monospace'}}>● 47 SENSORS ONLINE</span>
+        </div>
+        <div className="cb"><CityMap/></div>
+      </div>
+      <div className="card" style={{animationDelay:'.2s'}}>
+        <div className="ch"><span className="ct">Live Alerts</span></div>
+        <div style={{padding:'10px'}}>
+          {alerts.slice(0,4).map((a,i)=>(
+            <div key={i} className={`al ${a.type}`} style={{animationDelay:`${i*.07}s`}}>
+              <div className="dot" style={{
+                background:a.type==='critical'?'var(--c5)':a.type==='warning'?'var(--c4)':'var(--c2)',
+                boxShadow:`0 0 7px ${a.type==='critical'?'var(--c5)':a.type==='warning'?'var(--c4)':'var(--c2)'}`,
+                animation:a.type==='critical'?'blink 1s infinite':'none',
+                marginTop:4,flexShrink:0,
+              }}/>
+              <div>
+                <div className="al-msg">{a.msg}</div>
+                <div className="al-sub">{a.sub}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div className="g2">
+      <div className="card" style={{animationDelay:'.25s'}}>
+        <div className="ch">
+          <span className="ct">Traffic Flow — 24h</span>
+          <span style={{fontSize:10,color:'var(--t3)',fontFamily:'Share Tech Mono,monospace'}}>Vehicles / Hour</span>
+        </div>
+        <div className="cb">
+          <SvgAreaChart data={trafficData} keys={['North','South']} colors={['#00f5ff','#0080ff']} height={200}/>
+        </div>
+      </div>
+      <div className="card" style={{animationDelay:'.3s'}}>
+        <div className="ch">
+          <span className="ct">Energy Consumption — 7 Days</span>
+          <span style={{fontSize:10,color:'var(--t3)',fontFamily:'Share Tech Mono,monospace'}}>kWh</span>
+        </div>
+        <div className="cb">
+          <SvgBarChart data={energyData} keys={['Residential','Commercial','Industrial']} colors={['#0080ff','#00f5ff','#a855f7']} height={200} stacked={true}/>
+        </div>
+      </div>
+    </div>
+
+    <div className="card" style={{animationDelay:'.35s'}}>
+      <div className="ch"><span className="ct">Zone Health Status</span></div>
+      <div style={{padding:0}}>
+        <table className="zt">
+          <thead>
+            <tr><th>Zone</th><th>Traffic</th><th>AQI</th><th>Energy %</th><th>Water %</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {zones.map((z,i)=>{
+              const aqiCol=z.aqi>100?'var(--c5)':z.aqi>75?'var(--c4)':'var(--c3)';
+              return (
+                <tr key={i}>
+                  <td><div className="zn">{z.name}</div></td>
+                  <td style={{color:'var(--t2)',fontSize:12}}>{z.traffic}</td>
+                  <td>
+                    <div style={{color:aqiCol,fontFamily:'Share Tech Mono,monospace',fontSize:12,marginBottom:3}}>{z.aqi}</div>
+                    <PBar v={z.aqi} max={200} color={aqiCol}/>
+                  </td>
+                  <td>
+                    <div style={{fontSize:12,color:'var(--t2)',marginBottom:3}}>{z.energy}%</div>
+                    <PBar v={z.energy} color={z.energy>85?'var(--c4)':'var(--c2)'}/>
+                  </td>
+                  <td>
+                    <div style={{fontSize:12,color:'var(--t2)',marginBottom:3}}>{z.water}%</div>
+                    <PBar v={z.water} color="var(--c1)"/>
+                  </td>
+                  <td><span className={`badge ${z.status}`}>{z.status==='crit'?'critical':z.status==='warn'?'warning':'normal'}</span></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+);
+
+// ── Sensors ─────────────────────────────────
+const Sensors=()=>{
+  const cmap={ok:'var(--c3)',warning:'var(--c4)',critical:'var(--c5)'};
+  return (
+    <div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:18}}>
+        <div style={{display:'flex',gap:12}}>
+          {[{l:'Total',v:'47',c:'var(--c1)'},{l:'Online',v:'44',c:'var(--c3)'},{l:'Warning',v:'2',c:'var(--c4)'},{l:'Offline',v:'1',c:'var(--c5)'}].map((s,i)=>(
+            <div key={i} style={{padding:'10px 18px',background:'var(--bg2)',border:'1px solid var(--bd)',borderRadius:10,textAlign:'center'}}>
+              <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:26,fontWeight:700,color:s.c}}>{s.v}</div>
+              <div style={{fontSize:10,color:'var(--t3)',textTransform:'uppercase',letterSpacing:1}}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+        <button className="btn btn-p">+ Add Sensor</button>
+      </div>
+      <div className="sg">
+        {sensors.map((s,i)=>{
+          const c=cmap[s.status]||'var(--c1)';
+          return (
+            <div key={i} className="sc" style={{animationDelay:`${i*.06}s`}}>
+              <div style={{display:'flex',justifyContent:'space-between',marginBottom:10}}>
+                <div>
+                  <div style={{fontSize:10,color:'var(--t3)',textTransform:'uppercase',letterSpacing:1}}>{s.type}</div>
+                  <div style={{fontSize:10,color:'var(--t3)',fontFamily:'Share Tech Mono,monospace'}}>{s.id}</div>
+                </div>
+                <span className={`badge ${s.status==='ok'?'ok':s.status==='warning'?'warn':'crit'}`}>{s.status}</span>
+              </div>
+              <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:30,fontWeight:700,color:c,marginBottom:3}}>
+                {s.val}<span style={{fontSize:13,color:'var(--t3)',marginLeft:4}}>{s.unit}</span>
+              </div>
+              <div style={{fontSize:11,color:'var(--t2)',marginBottom:2}}>📍 {s.loc}</div>
+              <div style={{fontSize:10,color:'var(--t3)',marginBottom:10}}>{s.zone}</div>
+              <div style={{height:3,background:`linear-gradient(90deg,${c},transparent)`,borderRadius:2,boxShadow:`0 0 5px ${c}`,opacity:.7}}/>
+            </div>
+          );
+        })}
+      </div>
+      <div className="g2">
+        <div className="card">
+          <div className="ch"><span className="ct">Air Quality Index — 24h</span></div>
+          <div className="cb"><SvgAreaChart data={aqiData} keys={['AQI']} colors={['#ff4455']} height={200}/></div>
+        </div>
+        <div className="card">
+          <div className="ch"><span className="ct">Zone Performance Radar</span></div>
+          <div className="cb">
+            <SvgRadar data={radarData} height={200}/>
+            <div style={{display:'flex',gap:16,justifyContent:'center',marginTop:8}}>
+              <div style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:'var(--t2)'}}>
+                <div style={{width:20,height:2,background:'var(--c1)',borderRadius:1}}/> Current
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:5,fontSize:11,color:'var(--t2)'}}>
+                <div style={{width:20,height:2,background:'var(--c3)',borderRadius:1}}/> Optimal
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── AI Models ────────────────────────────────
+const AIModels=()=>(
+  <div>
+    <div style={{
+      display:'flex',gap:14,marginBottom:20,padding:16,
+      background:'linear-gradient(135deg,rgba(168,85,247,.08),rgba(0,245,255,.05))',
+      border:'1px solid rgba(168,85,247,.2)',borderRadius:12,
+      animation:'fadeUp .35s ease both',
+    }}>
+      <div style={{fontSize:34}}>🤖</div>
+      <div style={{flex:1}}>
+        <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:18,fontWeight:700,color:'var(--c7)'}}>AI / ML Intelligence Engine</div>
+        <div style={{fontSize:12,color:'var(--t2)',marginTop:4}}>4 models active · Last retrained: 2h ago · Real-time inference pipeline running</div>
+      </div>
+      <div style={{textAlign:'right'}}>
+        <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:32,fontWeight:700,color:'var(--c3)'}}>94.7%</div>
+        <div style={{fontSize:10,color:'var(--t3)',textTransform:'uppercase'}}>Avg Accuracy</div>
+      </div>
+    </div>
+
+    {mlModels.map((m,i)=>(
+      <div key={i} className="modc" style={{animationDelay:`${i*.09}s`}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:0}}>
+          <div style={{fontSize:30}}>{m.icon}</div>
+          <div style={{flex:1}}>
+            <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:16,fontWeight:700}}>{m.name}</div>
+            <div style={{fontSize:11,color:'var(--t2)'}}>{m.desc}</div>
+          </div>
+          <span className={`badge ${m.status==='active'?'ok':'warn'}`}>{m.status}</span>
+        </div>
+        <div className="modm">
+          {[['Accuracy',m.acc+'%'],['Precision',m.pre+'%'],['Recall',m.rec+'%'],['F1 Score',m.f1+'%']].map(([l,v])=>(
+            <div key={l} style={{textAlign:'center',padding:'11px',background:'rgba(255,255,255,.03)',borderRadius:8}}>
+              <div className="modmv">{v}</div>
+              <div className="modml">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    <div className="g2" style={{marginTop:20}}>
+      <div className="card">
+        <div className="ch"><span className="ct">Actual vs Predicted — Traffic Flow</span></div>
+        <div className="cb"><SvgAreaChart data={predData} keys={['Actual','Predicted']} colors={['#00f5ff','#a855f7']} height={220}/></div>
+      </div>
+      <div className="card">
+        <div className="ch"><span className="ct">AI Recommendations</span></div>
+        <div className="cb">
+          {[
+            {t:'🚨 Air Quality Intervention',      tx:'Zone C AQI critically high (135). Recommend activating emergency ventilation and restricting heavy vehicles on Industrial Blvd for 3 hours.',conf:91},
+            {t:'⚡ Load Balancing Suggested',       tx:'Shift 15% of Zone A energy load to Zone F grid. Predicted to reduce peak load 22% and save approx. ₹90,000 per day.',conf:87},
+            {t:'🚗 Traffic Rerouting — Zone E',    tx:'Congestion predicted in 2 hours. Pre-activate Ring Road alternate signaling and push mobile alerts to commuters now.',conf:83},
+          ].map((r,i)=>(
+            <div key={i} className="aic">
+              <div className="aic-t">{r.t}</div>
+              <div className="aic-tx">{r.tx}</div>
+              <div style={{marginTop:10}}>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:10,color:'var(--t3)',marginBottom:4}}>
+                  <span>Confidence</span><span style={{color:'var(--c7)'}}>{r.conf}%</span>
+                </div>
+                <PBar v={r.conf} color="var(--c7)"/>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// ── Analytics ────────────────────────────────
+const Analytics=()=>(
+  <div>
+    <div className="g3">
+      {[
+        {l:'Total Incidents This Month',v:'23',s:'−12% vs last month',c:'var(--c3)'},
+        {l:'Avg Response Time',        v:'4.2',s:'minutes — improved by 0.8min',c:'var(--c1)'},
+        {l:'System Uptime',           v:'99.7',s:'% — SLA target: 99.5%',c:'var(--c3)'},
+      ].map((s,i)=>(
+        <div key={i} className="card" style={{animationDelay:`${i*.08}s`}}>
+          <div className="cb">
+            <div style={{fontSize:10,color:'var(--t3)',textTransform:'uppercase',letterSpacing:1,marginBottom:10}}>{s.l}</div>
+            <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:38,fontWeight:700,color:s.c,lineHeight:1}}>{s.v}</div>
+            <div style={{fontSize:11,color:'var(--t2)',marginTop:7}}>{s.s}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div className="g2">
+      <div className="card" style={{animationDelay:'.2s'}}>
+        <div className="ch"><span className="ct">AQI Trend — 12 Month + Forecast</span></div>
+        <div className="cb"><SvgAreaChart data={monthlyAQI} keys={['AQI','Forecast']} colors={['#ff8800','#a855f7']} height={220}/></div>
+      </div>
+      <div className="card" style={{animationDelay:'.25s'}}>
+        <div className="ch"><span className="ct">Incident Distribution by Zone</span></div>
+        <div className="cb">
+          <SvgDonut data={zoneIncidents} height={200}/>
+          <div style={{display:'flex',flexWrap:'wrap',gap:7,justifyContent:'center',marginTop:8}}>
+            {zoneIncidents.map((z,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'center',gap:4,fontSize:10,color:'var(--t2)'}}>
+                <div style={{width:8,height:8,borderRadius:2,background:z.color}}/>{z.name}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div className="card" style={{animationDelay:'.3s'}}>
+      <div className="ch"><span className="ct">Weekly Energy Breakdown by Type</span></div>
+      <div className="cb">
+        <SvgBarChart data={energyData} keys={['Residential','Commercial','Industrial']} colors={['#0080ff','#00f5ff','#a855f7']} height={200}/>
+      </div>
+    </div>
+  </div>
+);
+
+// ── Alerts ───────────────────────────────────
+const Alerts=()=>(
+  <div>
+    <div style={{display:'flex',gap:12,marginBottom:18}}>
+      {[{l:'All',v:'12',c:'var(--c1)'},{l:'Critical',v:'2',c:'var(--c5)'},{l:'Warning',v:'5',c:'var(--c4)'},{l:'Info',v:'5',c:'var(--c2)'}].map((s,i)=>(
+        <div key={i} style={{padding:'10px 20px',background:'var(--bg2)',border:'1px solid var(--bd)',borderRadius:10,textAlign:'center',flex:1}}>
+          <div style={{fontFamily:'Rajdhani,sans-serif',fontSize:28,fontWeight:700,color:s.c}}>{s.v}</div>
+          <div style={{fontSize:10,color:'var(--t3)',textTransform:'uppercase',letterSpacing:1}}>{s.l}</div>
+        </div>
+      ))}
+    </div>
+    <div className="card">
+      <div className="ch">
+        <span className="ct">Alert Feed</span>
+        <button className="btn btn-g" style={{fontSize:11,padding:'5px 11px',border:'1px solid var(--bd)'}}>Mark All Read</button>
+      </div>
+      <div style={{padding:'8px'}}>
+        {alerts.map((a,i)=>(
+          <div key={i} className={`al ${a.type}`} style={{animationDelay:`${i*.05}s`}}>
+            <div className="dot" style={{
+              background:a.type==='critical'?'var(--c5)':a.type==='warning'?'var(--c4)':'var(--c2)',
+              boxShadow:`0 0 7px ${a.type==='critical'?'var(--c5)':a.type==='warning'?'var(--c4)':'var(--c2)'}`,
+              animation:a.type==='critical'?'blink 1s infinite':'none',
+              marginTop:4,flexShrink:0,
+            }}/>
+            <div style={{flex:1}}>
+              <div className="al-msg">{a.msg}</div>
+              <div className="al-sub">{a.sub}</div>
+            </div>
+            <div style={{fontSize:10,color:'var(--t3)',whiteSpace:'nowrap',marginTop:2}}>{a.time}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+// ── Reports ──────────────────────────────────
+const Reports=()=>(
+  <div>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:18}}>
+      <div style={{fontSize:13,color:'var(--t2)'}}>Auto-generated reports and data exports from the SmartCityOS AI engine</div>
+      <button className="btn btn-p">+ Generate Report</button>
+    </div>
+    <div className="card">
+      <div className="ch"><span className="ct">Available Reports</span></div>
+      {[
+        {ico:'📊',name:'Monthly City Health Summary',     date:'Feb 2026',       size:'2.4 MB',type:'PDF'},
+        {ico:'🌫️',name:'Air Quality Analysis Report',    date:'Feb 25, 2026',   size:'1.1 MB',type:'PDF'},
+        {ico:'🚗',name:'Traffic Flow Optimization Study', date:'Feb 20, 2026',   size:'3.2 MB',type:'XLSX'},
+        {ico:'⚡',name:'Energy Consumption Audit',        date:'Feb 15, 2026',   size:'0.8 MB',type:'PDF'},
+        {ico:'🤖',name:'AI Model Performance Report',     date:'Feb 10, 2026',   size:'1.6 MB',type:'PDF'},
+        {ico:'💧',name:'Water Infrastructure Assessment', date:'Feb 01, 2026',   size:'0.9 MB',type:'XLSX'},
+      ].map((r,i)=>(
+        <div key={i} className="rr" style={{animationDelay:`${i*.07}s`}}>
+          <div style={{fontSize:22}}>{r.ico}</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,fontWeight:600}}>{r.name}</div>
+            <div style={{fontSize:10,color:'var(--t3)',fontFamily:'Share Tech Mono,monospace',marginTop:2}}>{r.date}</div>
+          </div>
+          <span style={{fontSize:10,padding:'3px 8px',background:'rgba(0,128,255,.09)',color:'var(--c2)',borderRadius:4,border:'1px solid rgba(0,128,255,.2)',fontFamily:'Share Tech Mono,monospace',marginRight:10}}>{r.type}</span>
+          <div style={{fontSize:11,color:'var(--t2)',marginRight:14,minWidth:40}}>{r.size}</div>
+          <button className="btn btn-g" style={{fontSize:11,padding:'5px 11px',border:'1px solid var(--bd)'}}>↓ Download</button>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// ── Settings ─────────────────────────────────
+const Settings=()=>(
+  <div>
+    <div className="g2">
+      <div className="card">
+        <div className="ch"><span className="ct">System Configuration</span></div>
+        <div className="cb">
+          {[
+            ['City Name',              'Hyderabad Smart City'],
+            ['Admin Email',            'admin@smartcityos.gov.in'],
+            ['Data Refresh Rate',      '30 seconds'],
+            ['AQI Alert Threshold',    '100'],
+            ['Energy Alert Threshold', '85%'],
+            ['ML Retrain Schedule',    'Every 24 hours'],
+            ['Time Zone',              'IST (UTC+5:30)'],
+            ['API Version',            'v2.3.1'],
+          ].map(([l,v],i)=>(
+            <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'11px 0',borderBottom:i<7?'1px solid var(--bd)':'none'}}>
+              <div style={{fontSize:12,color:'var(--t2)'}}>{l}</div>
+              <div style={{fontSize:12,fontFamily:'Share Tech Mono,monospace',color:'var(--t1)'}}>{v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div className="card" style={{marginBottom:16}}>
+          <div className="ch"><span className="ct">User Management</span></div>
+          <div className="cb">
+            {[{n:'Admin User',r:'Super Admin',s:'ok'},{n:'City Operator',r:'Operator',s:'ok'},{n:'Data Analyst',r:'Viewer',s:'ok'},{n:'Maintenance Team',r:'Field Agent',s:'warn'}].map((u,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:i<3?'1px solid var(--bd)':'none'}}>
+                <div style={{width:30,height:30,borderRadius:7,background:'linear-gradient(135deg,var(--c2),var(--c7))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,flexShrink:0}}>{u.n[0]}</div>
+                <div style={{flex:1}}><div style={{fontSize:12,fontWeight:600}}>{u.n}</div><div style={{fontSize:10,color:'var(--t3)'}}>{u.r}</div></div>
+                <span className={`badge ${u.s}`}>{u.s==='ok'?'active':'warning'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="ch"><span className="ct">API Connections</span></div>
+          <div className="cb">
+            {[
+              {n:'MongoDB Atlas',      s:'ok',  url:'cluster0.mongodb.net'},
+              {n:'IoT Broker (MQTT)',  s:'ok',  url:'mqtt://broker.city.local'},
+              {n:'ML Microservice',    s:'ok',  url:'http://ml-service:5000'},
+              {n:'Email Alerts (SMTP)',s:'warn',url:'smtp.mailgun.org'},
+            ].map((c,i)=>(
+              <div key={i} style={{display:'flex',alignItems:'center',gap:10,padding:'9px 0',borderBottom:i<3?'1px solid var(--bd)':'none'}}>
+                <div className="dot" style={{background:c.s==='ok'?'var(--c3)':'var(--c4)',boxShadow:`0 0 6px ${c.s==='ok'?'var(--c3)':'var(--c4)'}`,flexShrink:0}}/>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:12,fontWeight:600}}>{c.n}</div>
+                  <div style={{fontSize:10,color:'var(--t3)',fontFamily:'Share Tech Mono,monospace'}}>{c.url}</div>
+                </div>
+                <span className={`badge ${c.s==='ok'?'ok':'warn'}`}>{c.s==='ok'?'connected':'degraded'}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+/* ════════════════════════════════════════════
+   APP SHELL
+════════════════════════════════════════════ */
+const PAGES={
+  overview:  {comp:Overview,  title:'Overview',   crumb:'SmartCityOS / Dashboard / Overview'},
+  sensors:   {comp:Sensors,   title:'Sensors',    crumb:'SmartCityOS / Dashboard / Sensors'},
+  ai:        {comp:AIModels,  title:'AI Models',  crumb:'SmartCityOS / Dashboard / AI & ML Engine'},
+  analytics: {comp:Analytics, title:'Analytics',  crumb:'SmartCityOS / Dashboard / Analytics'},
+  alerts:    {comp:Alerts,    title:'Alerts',     crumb:'SmartCityOS / Dashboard / Alerts'},
+  reports:   {comp:Reports,   title:'Reports',    crumb:'SmartCityOS / Dashboard / Reports'},
+  settings:  {comp:Settings,  title:'Settings',   crumb:'SmartCityOS / Dashboard / Settings'},
+};
+const NAV=[
+  {key:'overview', icon:'🏙️', label:'Overview'},
+  {key:'sensors',  icon:'📡', label:'Sensors'},
+  {key:'ai',       icon:'🤖', label:'AI Models'},
+  {key:'analytics',icon:'📊', label:'Analytics'},
+  {key:'alerts',   icon:'🚨', label:'Alerts', badge:'4'},
+  {key:'reports',  icon:'📋', label:'Reports'},
+  {key:'settings', icon:'⚙️', label:'Settings'},
+];
+
+function App(){
+  const [page,setPage]=useState('overview');
+  const [time,setTime]=useState(new Date());
+  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
+  const P=PAGES[page];
+  const Comp=P.comp;
+  return (
+    <>
+      {/* SIDEBAR */}
+      <nav className="sidebar">
+        <div className="sb-logo">
+          <div className="sb-icon">🏙️</div>
+          <div className="sb-title">SmartCityOS</div>
+          <div className="sb-sub">AI-Powered City Platform</div>
+        </div>
+        <div className="sb-online">
+          <div className="dot dot-g"/>
+          SYSTEM NOMINAL · 47/48 ONLINE
+        </div>
+        <div style={{flex:1,overflowY:'auto',paddingTop:6}}>
+          <div className="nav-sec">Navigation</div>
+          {NAV.map(n=>(
+            <div key={n.key} className={`nav-item${page===n.key?' active':''}`} onClick={()=>setPage(n.key)}>
+              <span className="nav-icon">{n.icon}</span>
+              {n.label}
+              {n.badge&&<span className="nav-badge">{n.badge}</span>}
+            </div>
+          ))}
+        </div>
+        <div className="sb-foot">
+          <div className="user-row">
+            <div className="avatar">A</div>
+            <div><div className="u-name">Admin User</div><div className="u-role">Super Administrator</div></div>
+          </div>
+        </div>
+      </nav>
+
+      {/* MAIN */}
+      <div className="main">
+        <div className="topbar">
+          <div>
+            <div className="pg-title">{P.title}</div>
+            <div className="pg-crumb">{P.crumb}</div>
+          </div>
+          <div className="tb-right">
+            <div className="clock">
+              {time.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+              &nbsp;·&nbsp;
+              {time.toLocaleTimeString('en-GB')}
+            </div>
+            <div className="tb-btn">🔍</div>
+            <div className="tb-btn">🔔<div className="notif-dot"/></div>
+            <div className="tb-btn">👤</div>
+          </div>
+        </div>
+        <div className="content"><Comp key={page}/></div>
+      </div>
+    </>
+  );
+}
+
+/* ════════════════════════════════════════════
+   MOUNT — React 18 createRoot (correct API)
+════════════════════════════════════════════ */
+const container = document.getElementById('root');
+const root = ReactDOM.createRoot(container);
+root.render(<App/>);
+</script>
+</body>
+</html>
